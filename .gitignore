@@ -1,0 +1,8 @@
+.DS_Store
+*.pyc
+__pycache__/
+.venv/
+# QA test copy + generated reports (not source)
+qa/yarbo_game.html
+qa/*_report.json
+*.log

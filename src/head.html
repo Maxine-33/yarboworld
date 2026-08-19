@@ -1,0 +1,312 @@
+<meta charset="utf-8">
+<title>Yarbo · Your Big Yard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+:root{
+  --acc:#FFB800; --acc-hi:#FFD34D; --ink:#F4F1E4; --ink-dim:#B9B4A2;
+  --panel:rgba(15,19,11,.84); --panel-2:rgba(22,27,16,.92);
+  --line:rgba(255,184,0,.30); --line-dim:rgba(244,241,228,.14);
+  --grn:#8CC26B; --sky-blue:#9FC9FF; --bad:#FF6B57;
+  --disp:"Avenir Next Condensed","Helvetica Neue","Arial Narrow",sans-serif;
+  --body:"Avenir Next",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0c110a;color:var(--ink);font-family:var(--body)}
+button{font-family:inherit;cursor:pointer}
+#gl{position:fixed;inset:0;display:block;width:100%;height:100%}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(6,9,5,.42) 100%)}
+.hidden{display:none !important}
+
+/* ---------- shared bits ---------- */
+.eyebrow{font-family:var(--disp);font-weight:700;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line-dim);border-radius:9px;padding:7px 12px;font-size:12.5px;color:var(--ink)}
+.chip b{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--acc-hi);font-weight:600}
+.kbd{display:inline-block;min-width:19px;text-align:center;padding:1px 5px;border:1px solid var(--line-dim);border-bottom-width:2px;border-radius:5px;font-family:var(--mono);font-size:11px;color:var(--ink);background:rgba(255,255,255,.05)}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:5vh 5vw;background:linear-gradient(180deg,rgba(8,12,6,.10) 0%,rgba(8,12,6,.55) 78%,rgba(8,12,6,.78) 100%);z-index:30}
+.in-card{max-width:620px}
+.in-card .eyebrow{margin-bottom:14px}
+.in-title{font-family:var(--disp);font-weight:800;font-size:clamp(40px,6.2vw,74px);line-height:.98;letter-spacing:.01em;text-wrap:balance}
+.in-title em{font-style:normal;color:var(--acc)}
+.in-slogan{margin-top:10px;font-family:var(--disp);font-weight:700;font-size:clamp(15px,1.7vw,20px);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim)}
+.in-slogan b{color:var(--acc)}
+.in-lede{margin-top:16px;font-size:14.5px;line-height:1.75;color:var(--ink);max-width:56ch}
+.in-roster{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.in-roster .chip{background:rgba(15,19,11,.62)}
+.in-roster .dot{width:8px;height:8px;border-radius:50%}
+#startBtn{margin-top:24px;display:inline-flex;align-items:center;gap:12px;background:var(--acc);color:#171204;border:0;border-radius:10px;padding:14px 30px;font-family:var(--disp);font-weight:800;font-size:18px;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 6px 24px rgba(255,184,0,.35);transition:transform .15s,box-shadow .15s}
+#startBtn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,184,0,.45)}
+#startBtn:focus-visible,button:focus-visible{outline:2px solid var(--acc-hi);outline-offset:2px}
+.in-keys{margin-top:16px;font-size:12px;color:var(--ink-dim);display:flex;gap:14px;flex-wrap:wrap}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:20}
+#missionCard{position:absolute;top:18px;left:18px;width:min(320px,74vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
+#mcPhase{margin-bottom:5px}
+#mcTitle{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:.02em;line-height:1.15}
+#mcObj{margin-top:7px;font-size:12.5px;line-height:1.6;color:var(--ink-dim)}
+#mcObj b{color:var(--ink)}
+#mcBarWrap{margin-top:10px;height:9px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line-dim)}
+#mcBar{height:100%;width:0%;background:linear-gradient(90deg,var(--acc) 0%,var(--acc-hi) 100%);border-radius:5px;transition:width .25s}
+#mcNums{margin-top:6px;display:flex;justify-content:space-between;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-dim)}
+#mcNums b{color:var(--acc-hi);font-weight:600}
+#topRight{position:absolute;top:18px;right:18px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#topRight .chip{pointer-events:auto}
+.iconbtn{pointer-events:auto;background:var(--panel);border:1px solid var(--line-dim);color:var(--ink);border-radius:9px;padding:7px 12px;font-size:12.5px;display:inline-flex;gap:7px;align-items:center}
+.iconbtn:hover{border-color:var(--line)}
+#hintBar{position:absolute;left:18px;bottom:16px;display:flex;gap:10px;flex-wrap:wrap;max-width:60vw}
+#hintBar .chip{font-size:11.5px;color:var(--ink-dim);padding:6px 10px}
+#prompt{position:absolute;left:50%;bottom:19vh;transform:translateX(-50%);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-size:14px;white-space:nowrap}
+#prompt .kbd{border-color:var(--acc);color:var(--acc-hi)}
+#slopeChip{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:7px 14px;font-size:12.5px}
+#slopeChip b{font-family:var(--mono);color:var(--acc-hi)}
+#toast{position:absolute;left:50%;bottom:11vh;transform:translateX(-50%);background:var(--panel-2);border:1px solid var(--line-dim);border-left:3px solid var(--acc);border-radius:9px;padding:10px 16px;font-size:13px;max-width:74vw;opacity:0;transition:opacity .3s}
+
+/* ---------- dialogue ---------- */
+#dlg{position:fixed;left:50%;bottom:4.5vh;transform:translateX(-50%);width:min(680px,92vw);background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:16px 20px;display:flex;gap:15px;z-index:26;backdrop-filter:blur(8px);cursor:pointer}
+#dlgAva{flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:800;font-size:22px;color:#171204;border:2px solid rgba(255,255,255,.25)}
+#dlgBody{flex:1;min-width:0}
+#dlgName{font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:5px}
+#dlgName span{color:var(--ink-dim);font-weight:600;letter-spacing:.08em;margin-left:8px}
+#dlgText{font-size:15px;line-height:1.75;min-height:52px}
+#dlgHint{margin-top:7px;font-size:11px;color:var(--ink-dim)}
+
+/* ---------- persona overlay ---------- */
+#persona{position:fixed;inset:0;background:rgba(8,11,6,.72);display:flex;align-items:center;justify-content:center;z-index:28;backdrop-filter:blur(4px)}
+.pc{width:min(560px,92vw);background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:26px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.pc .eyebrow{margin-bottom:10px}
+.pc h2{font-family:var(--disp);font-weight:800;font-size:30px;line-height:1.08;text-wrap:balance}
+.pc .pq{margin:14px 0 4px;padding:12px 16px;border-left:3px solid var(--acc);background:rgba(255,184,0,.07);border-radius:0 9px 9px 0;font-size:14px;line-height:1.7;font-style:italic;color:var(--ink)}
+.pc .pq i{display:block;margin-top:5px;font-style:normal;font-size:11.5px;color:var(--ink-dim)}
+.pgrid{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pstat{background:rgba(255,255,255,.045);border:1px solid var(--line-dim);border-radius:10px;padding:11px 12px}
+.pstat b{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:21px;color:var(--acc-hi);font-weight:600}
+.pstat span{display:block;margin-top:3px;font-size:11px;line-height:1.45;color:var(--ink-dim)}
+.pc .preward{margin-top:14px;font-size:13.5px;color:var(--grn)}
+.pc button{margin-top:18px;width:100%;background:var(--acc);color:#171204;border:0;border-radius:10px;padding:12px;font-family:var(--disp);font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:560px){.pgrid{grid-template-columns:1fr 1fr}}
+
+/* ---------- end ---------- */
+#end{position:fixed;inset:0;background:linear-gradient(180deg,rgba(10,13,7,.35),rgba(10,13,7,.85));display:flex;align-items:center;justify-content:center;z-index:29}
+.endcard{width:min(640px,94vw);text-align:center;padding:20px}
+.endcard .eyebrow{margin-bottom:12px}
+.end-slogan{font-family:var(--disp);font-weight:800;font-size:clamp(34px,5.4vw,60px);line-height:1.02;text-wrap:balance}
+.end-slogan em{font-style:normal;color:var(--acc)}
+.end-cn{margin-top:10px;font-size:16px;color:var(--ink-dim)}
+.egrid{margin:26px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:600px}
+.egrid .pstat{text-align:left}
+.end-quote{margin:20px auto 0;max-width:52ch;font-size:13.5px;line-height:1.7;font-style:italic;color:var(--ink-dim)}
+.endbtns{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.endbtns .primary{background:var(--acc);color:#171204;border:0;border-radius:10px;padding:13px 26px;font-family:var(--disp);font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase}
+.endbtns .ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px 26px;font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:640px){.egrid{grid-template-columns:1fr 1fr}}
+
+/* ---------- touch ---------- */
+#joy{position:fixed;left:26px;bottom:70px;width:118px;height:118px;border-radius:50%;border:1.5px solid var(--line-dim);background:rgba(15,19,11,.4);z-index:24;touch-action:none;display:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(255,184,0,.85);transform:translate(-50%,-50%)}
+#actBtn{position:fixed;right:30px;bottom:96px;width:74px;height:74px;border-radius:50%;background:var(--acc);color:#171204;border:0;font-family:var(--disp);font-weight:800;font-size:15px;z-index:24;display:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+@media (pointer:coarse){#joy{display:block}#hintBar{display:none}}
+
+.modeCard{background:rgba(255,255,255,.04);border:1px solid var(--line-dim);border-radius:12px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .15s,transform .15s}
+.modeCard:hover{border-color:var(--acc);transform:translateY(-2px)}
+.modeCard .mi{font-size:26px}
+.modeCard b{display:block;margin-top:8px;font-family:var(--disp);font-size:16px;letter-spacing:.02em}
+.modeCard span{display:block;margin-top:4px;font-size:11.5px;color:var(--ink-dim);line-height:1.5}
+.achv{display:inline-flex;align-items:center;gap:6px;background:rgba(255,184,0,.09);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11.5px;color:var(--acc-hi)}
+.achv.locked{background:rgba(255,255,255,.03);border-color:var(--line-dim);color:var(--ink-dim);opacity:.55}
+@media (prefers-reduced-motion:reduce){
+  #startBtn,#mcBar{transition:none}
+}
+</style>
+
+<canvas id="gl"></canvas>
+<div id="vig"></div>
+
+<div id="hud" class="hidden">
+  <div id="missionCard">
+    <div class="eyebrow" id="mcPhase">Neighbor Showcase</div>
+    <div id="mcTitle">Maple Hollow · Free Roam</div>
+    <div id="mcObj">Drive your Yarbo around and find the neighbors marked with a <b style="color:var(--acc)">!</b> overhead.</div>
+    <div id="mcBarWrap" class="hidden"><div id="mcBar"></div></div>
+    <div id="mcNums" class="hidden"><span id="mcPct">0%</span><b id="mcArea"></b></div>
+  </div>
+  <div id="topRight">
+    <div class="chip" id="ftChip" title="Weekly free time won back for your neighbors">⏱ Free time won back <b id="ftVal">0 h/wk</b></div>
+    <div class="chip" id="modChip">Module <b id="modVal">M1 Mower</b></div>
+    <div class="chip hidden" id="wxChip"><span id="wxVal"></span></div>
+    <div class="chip" id="batChip">🔋 <b id="batVal">100%</b></div>
+    <button class="iconbtn hidden" id="autoBtn" style="border-color:var(--acc);color:var(--acc-hi)">🤖 RTK Autopilot</button>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="modeBtn" title="Free Play" style="border-color:var(--line);color:var(--acc-hi)">☰ Modes</button>
+      <button class="iconbtn" id="photoBtn" title="Photo mode (P)">📸</button>
+      <button class="iconbtn" id="tsBtn" title="Time speed: 8× brisk / 1× idle">⏱ 8×</button>
+      <button class="iconbtn" id="earthBtn" title="Survey the whole neighborhood (M)">🛰 Survey</button>
+      <button class="iconbtn" id="sndBtn" title="Sound on/off">♪ Sound</button>
+      <button class="iconbtn" id="armSyncBtn" title="Sync the physical SO-101 arm on your desk: in-game grabs drive the real arm live (needs the bridge service running)">🦾 Arm Sync · Off</button>
+    </div>
+  </div>
+  <div id="hintBar">
+    <span class="chip"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> Drive</span>
+    <span class="chip">Drag to look · Scroll to zoom</span>
+    <span class="chip"><span class="kbd">E</span> Interact</span>
+    <span class="chip"><span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> Swap module</span>
+    <span class="chip"><span class="kbd">Shift</span> Sprint</span>
+    <span class="chip"><span class="kbd">F</span> RTK Autopilot</span>
+    <span class="chip"><span class="kbd">M</span> Survey</span>
+  </div>
+  <div id="prompt" class="hidden"></div>
+  <div id="dlChip" class="hidden" style="position:absolute;left:50%;top:112px;transform:translateX(-50%);background:var(--panel-2);border:1px solid var(--bad);border-radius:9px;padding:7px 14px;font-size:12.5px">⏰ HOA deadline MGO 10.28 <b id="dlVal" style="font-family:var(--mono);color:var(--bad)">5:00</b></div>
+  <div id="slopeChip" class="hidden">⛰ Track climb <b id="slopeVal">0°</b> · "Climbs like a tank – where my zero-turn broke down"</div>
+  <div id="toast"></div>
+  <div style="position:absolute;right:14px;bottom:12px;font-family:var(--mono);font-size:10.5px;color:var(--ink-dim);opacity:.6" id="verTag"></div>
+</div>
+
+<div id="dlg" class="hidden">
+  <div id="dlgAva">H</div>
+  <div id="dlgBody">
+    <div id="dlgName">ROBERT HENDERSON<span>Estate owner</span></div>
+    <div id="dlgText"></div>
+    <div id="dlgHint">Press <span class="kbd">E</span> or click to continue</div>
+  </div>
+</div>
+
+<div id="persona" class="hidden"><div class="pc" id="personaInner"></div></div>
+
+<div id="end" class="hidden">
+  <div class="endcard">
+    <div class="eyebrow">Neighbor Showcase · Complete</div>
+    <div class="end-slogan">YOUR BIG YARD.<br><em>YOUR FREE TIME.</em></div>
+    <div class="end-cn">All of Maple Hollow Lane now leaves the yard to Yarbo.</div>
+    <div class="egrid">
+      <div class="pstat"><b>4.3</b><span>acres of yard, covered year-round (mow · blow · snow)</span></div>
+      <div class="pstat"><b>12 h</b><span>free time won back each week for three neighbors</span></div>
+      <div class="pstat"><b>200+ h</b><span>"What will you do with 200 hours back?" — Yarbo's own campaign line</span></div>
+      <div class="pstat"><b>3 units</b><span>neighbors watched the demo — the whole street ordered</span></div>
+    </div>
+    <div class="end-quote">"My neighbors keep asking: 'What's that yellow beast?'" — the kind of thing Yarbo owners say</div>
+    <div id="achGrid" style="margin:18px auto 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:620px"></div>
+    <div class="endbtns">
+      <button class="primary" id="roamBtn">Keep roaming</button>
+      <button class="ghost" id="againBtn">Play again</button>
+      <button class="ghost" id="fbBtn">💬 Feedback</button>
+      <button class="ghost" id="copyBtn">📊 Copy run stats</button>
+    </div>
+  </div>
+</div>
+
+<div id="intro">
+  <div class="in-card">
+    <div class="eyebrow">Neighbor Showcase Program · Maple Hollow Ln, Wisconsin</div>
+    <h1 class="in-title">WELCOME TO<br><em>MAPLE HOLLOW</em></h1>
+    <div class="in-slogan">Yarbo · <b>Your Big Yard.</b> Your Free Time.</div>
+    <p class="in-lede">You own the first Yarbo on Maple Hollow Lane. Three neighbors on this lakeside street are held hostage by their own yards — drive your modular yard robot through summer, fall, and winter, take mowing, leaf-blowing, and 3 a.m. blizzards off their hands, and show the whole street what "getting your weekends back" really looks like.</p>
+    <div class="in-roster">
+      <span class="chip"><span class="dot" style="background:#8CC26B"></span>Henderson · 3-acre estate · Summer mowing</span>
+      <span class="chip"><span class="dot" style="background:#E8913A"></span>Dave · tech geek · Fall leaf-blowing</span>
+      <span class="chip"><span class="dot" style="background:#9FC9FF"></span>Margaret · 72 · Winter snow-clearing</span>
+    </div>
+    <div style="margin-top:18px">
+      <div class="eyebrow" style="margin-bottom:8px">Name your Yarbo · a neighborhood tradition</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="nameInput" maxlength="10" placeholder="TANK" style="width:130px;background:rgba(15,19,11,.7);border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--acc-hi);font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">
+        <span id="namePool" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <button id="startBtn">▶ Story Mode</button>
+      <button id="freeBtn" style="margin-top:24px;display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:14px 26px;font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">☰ Free Play</button>
+    </div>
+    <div style="margin-top:10px;font-size:11.5px;color:var(--ink-dim)">Story Mode: three neighbors, four seasons (~15 min) · Free Play: jump straight into mowing, snow, night watch and more — swap anytime</div>
+    <div id="welcomeBack" class="hidden" style="margin-top:8px;font-size:12px;color:var(--acc-hi)"></div>
+    <div id="introQuote" style="margin-top:14px;max-width:56ch;font-size:12px;line-height:1.6;color:var(--ink-dim);font-style:italic"></div>
+    <div class="in-keys">
+      <span><span class="kbd">W A S D</span> Drive</span>
+      <span><span class="kbd">Drag / Scroll</span> Look &amp; zoom</span>
+      <span><span class="kbd">E</span> Interact</span>
+      <span><span class="kbd">M</span> Satellite survey</span>
+    </div>
+  </div>
+</div>
+
+<div id="mapPanel" class="hidden" style="position:fixed;left:18px;top:18px;z-index:22;width:min(238px,60vw)">
+  <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="eyebrow">Data Center · Map</span>
+      <span style="display:flex;gap:4px">
+        <button class="kbd" id="map2d" style="cursor:pointer;background:var(--acc);color:#171204;border:0">2D</button>
+        <button class="kbd" id="map3d" style="cursor:pointer;border:0">3D</button>
+      </span>
+    </div>
+    <div id="mapLegend" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px;color:var(--ink-dim)">
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#6da24c;margin-right:5px"></i>Lawn</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#5a6068;margin-right:5px"></i>Driveway</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#9a6bc9;margin-right:5px"></i>Plants</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#c9c4b8;margin-right:5px"></i>Obstacle</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#e8452e;margin-right:5px"></i>No-Go</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#2f7de0;margin-right:5px"></i>Charging dock</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line-dim)">
+      <div style="flex:1"><b id="mapArea" style="font-family:var(--mono);font-size:16px;color:var(--ink)">9,212 m²</b><div style="font-size:10px;color:var(--ink-dim)">Work Area</div></div>
+      <div style="flex:1"><b id="mapMowed" style="font-family:var(--mono);font-size:16px;color:var(--ink)">0 m²</b><div style="font-size:10px;color:var(--ink-dim)">Mowed</div></div>
+      <div style="flex:1"><b id="mapPct" style="font-family:var(--mono);font-size:16px;color:var(--acc-hi)">0%</b><div style="font-size:10px;color:var(--ink-dim)">Progress</div></div>
+    </div>
+    <button id="mapStart" style="margin-top:12px;width:100%;background:var(--acc);color:#171204;border:0;border-radius:9px;padding:10px;font-family:var(--disp);font-weight:800;font-size:14px;letter-spacing:.08em">▶ START</button>
+  </div>
+</div>
+<div id="modeSel" class="hidden" style="position:fixed;inset:0;z-index:33;background:rgba(8,11,6,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center">
+  <div style="width:min(680px,94vw);background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:24px 26px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div class="eyebrow">Free Play</div>
+      <button class="iconbtn" id="modeClose">✕ Close</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--ink-dim);margin-bottom:14px">Pick whatever you feel like — modules auto-swap and drop you right in. Your story progress is untouched; come back anytime.</div>
+    <div id="modeGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px"></div>
+  </div>
+</div>
+<div id="nightOv" class="hidden" style="position:fixed;inset:0;z-index:15;pointer-events:none;background:radial-gradient(ellipse at 50% 30%, rgba(20,35,70,.25), rgba(6,10,26,.62) 80%);mix-blend-mode:multiply"></div>
+<div id="bedroom" class="hidden" style="position:fixed;inset:0;z-index:34;background:linear-gradient(180deg,#0a0e1c 0%,#111726 55%,#181c28 100%);overflow:hidden">
+  <div style="position:absolute;right:12%;top:14%;width:210px;height:260px;background:linear-gradient(180deg,#22345c,#31486e);border:10px solid #0c1020;border-radius:6px;box-shadow:0 0 60px rgba(90,130,200,.25)">
+    <div style="position:absolute;left:24px;top:28px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 40% 40%, #f4f2e6, #d8d4c0);box-shadow:0 0 34px rgba(244,242,230,.8)"></div>
+    <div style="position:absolute;left:50%;top:0;bottom:0;width:8px;background:#0c1020"></div>
+    <div style="position:absolute;top:50%;left:0;right:0;height:8px;background:#0c1020"></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,#1c2233,#12141c);border-radius:50% 50% 0 0/30px 30px 0 0"></div>
+  <div id="phone" style="position:absolute;left:18%;bottom:26%;width:120px;height:220px;background:#05070c;border-radius:18px;border:3px solid #2a3040;cursor:pointer;box-shadow:0 0 40px rgba(80,160,255,.35);transition:transform .5s,box-shadow .5s">
+    <div style="padding:18px 12px;text-align:center">
+      <div style="font-size:11px;color:#7f92b8">02:47 AM</div>
+      <div style="margin-top:14px;font-size:26px">🔔</div>
+      <div style="margin-top:8px;font-size:12px;color:#cfe0ff;line-height:1.5">SAM detected<br>an unusual sound</div>
+      <div id="phoneBtn" style="margin-top:16px;background:var(--acc);color:#171204;border-radius:9px;padding:9px 6px;font-size:12px;font-weight:700">Send <span class="nwName">TANK</span> to check</div>
+    </div>
+  </div>
+  <div id="bedText" style="position:absolute;left:50%;bottom:8%;transform:translateX(-50%);font-size:14px;color:#9fb0d0;text-align:center;line-height:1.8">2:47 a.m. · a clatter outside the window<br><span style="font-size:12px;color:#66789c">No need to get up — just tap your phone</span></div>
+</div>
+<div id="samUI" class="hidden" style="position:fixed;inset:0;z-index:21;pointer-events:none">
+  <div style="position:absolute;inset:0;border:3px solid rgba(120,255,160,.25);box-shadow:inset 0 0 80px rgba(20,60,30,.5)"></div>
+  <div style="position:absolute;top:14px;left:16px;display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:12px;color:#8ef0a8">
+    <span style="width:10px;height:10px;border-radius:50%;background:#ff4030;animation:pulse 1s infinite"></span>
+    <span>REC</span><span id="samCamName">TANK-CAM 01</span><span id="samClock">02:47:12</span>
+  </div>
+  <div style="position:absolute;top:14px;right:16px;font-family:var(--mono);font-size:12px;color:#8ef0a8">NIGHT VISION · SAM PATROL</div>
+  <div style="position:absolute;bottom:130px;left:16px;font-family:var(--mono);font-size:11px;color:#5fae76" id="samHint">Signal source: North · get close, press E to hail</div>
+</div>
+<style>@keyframes pulse{50%{opacity:.3}} .nv{filter:brightness(1.5) contrast(1.15) sepia(1) hue-rotate(65deg) saturate(2.4)}</style>
+<div id="photoOv" class="hidden" style="position:fixed;inset:0;z-index:27;pointer-events:none">
+  <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto">
+    <button class="iconbtn" id="snapBtn" style="border-color:var(--acc);color:var(--acc-hi)">📸 Capture</button>
+    <button class="iconbtn" id="photoExit">✕ Exit (P)</button>
+  </div>
+  <div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink-dim);background:var(--panel);padding:6px 12px;border-radius:8px">Drag to look · scroll to zoom · frame the best mowing stripes</div>
+</div>
+<div id="snapResult" class="hidden" style="position:fixed;inset:0;z-index:31;background:rgba(8,11,6,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+  <img id="snapImg" style="max-width:86vw;max-height:72vh;border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 60px rgba(0,0,0,.6)" alt="photo">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <a class="iconbtn" id="snapSave" download="yarbo_photo.png" style="text-decoration:none">⬇ Save image</a>
+    <button class="iconbtn" id="snapClose">Resume</button>
+  </div>
+  <div style="font-size:11.5px;color:var(--ink-dim)">On mobile, long-press the image to save · share it and let friends guess whose yard this is</div>
+</div>
+<div id="joy"><div id="joyKnob"></div></div>
+<button id="actBtn" class="hidden">Interact</button>

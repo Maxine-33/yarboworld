@@ -1,0 +1,16 @@
+Yarbo World — NOTICE
+====================
+
+Unofficial fan project. Not affiliated with, sponsored, authorized, or endorsed
+by Yarbo. "Yarbo", product names, slogans, and logos are trademarks of their
+respective owner and are used here for identification / homage in a
+non-commercial fan game. If the trademark owner objects to any usage, open an
+issue and it will be addressed.
+
+Owner quotes shown in-game are paraphrased homages inspired by publicly shared
+enthusiasm, not verbatim survey data or attributed to identifiable individuals.
+
+Third-party software
+--------------------
+- Three.js (r128) — MIT License, Copyright (c) 2010-2026 Three.js Authors.
+  Bundled at src/three.min.js. https://github.com/mrdoob/three.js

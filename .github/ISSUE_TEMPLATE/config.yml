@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Discussions
+    url: https://github.com/Maxine-33/yarboworld/discussions
+    about: Open-ended ideas, questions, show-and-tell, and community co-creation.
+  - name: ▶ Play the game
+    url: https://maxine-33.github.io/yarboworld/
+    about: Play Yarbo World in your browser (single file, no install).
